@@ -43,11 +43,14 @@ from mappyfile.tokens import SINGLETON_COMPOSITE_NAMES, REPEATED_KEYS
 from mappyfile.ordereddict import CaseInsensitiveOrderedDict
 from mappyfile.quoter import Quoter
 
-
 if lark_cython:
 
     def update_token_value(t, value):
-        return Token.new_borrow_pos(t.type, value, t)
+        # Keep the original text for str(token) in list expressions, where
+        # "00" and "0" match different attribute values.
+        token = Token.new_borrow_pos(t.type, t.value, t)
+        token.value = value
+        return token
 
 else:
 

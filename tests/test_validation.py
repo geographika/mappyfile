@@ -10,7 +10,6 @@ from subprocess import Popen, PIPE, STDOUT
 import pytest
 from urllib.parse import urlsplit
 
-
 DLL_LOCATION = r"C:\MapServer\bin"
 
 
@@ -26,7 +25,7 @@ def create_image(name, mapfile, output_folder, format="png"):
 def _create_image_from_map(map_file, out_img, format):
     out_img += ".%s" % format
 
-    params = [
+    args = [
         "shp2img",
         "-m",
         map_file,
@@ -38,7 +37,7 @@ def _create_image_from_map(map_file, out_img, format):
         256,
         256,
     ]  # ,  # "-e", "0 0 5 5"
-    params = [str(p) for p in params]
+    params = [str(arg) for arg in args]
     logging.info(" ".join(params))
 
     os.environ["PATH"] = DLL_LOCATION + ";" + os.environ["PATH"]

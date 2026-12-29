@@ -3,6 +3,7 @@ import logging
 import json
 import inspect
 import pytest
+import mappyfile
 from mappyfile.parser import Parser
 from mappyfile.pprint import PrettyPrinter
 from mappyfile.transformer import MapfileToDict
@@ -374,6 +375,15 @@ def test_list_expression_alt():
     """
     exp = "CLASS EXPRESSION {2_Klass,class with space} END"
     assert output(s) == exp
+
+
+@pytest.mark.parametrize(
+    "expression", ["{00}", "{00,1.50,+5}", "{-01,1e03,TRUE,false}"]
+)
+def test_list_expression_preserves_text(expression):
+    s = f"CLASS EXPRESSION {expression} END"
+    assert mappyfile.loads(s)["expression"] == expression
+    assert output(s) == s
 
 
 def test_class_expression_oddname():
