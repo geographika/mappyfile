@@ -376,6 +376,19 @@ def test_list_expression_alt():
     assert output(s) == exp
 
 
+@pytest.mark.parametrize(
+    "values", ["test|a,test|b", "Park (North),Park (South)", "1|2,(other)"]
+)
+def test_list_expression_punctuation(values):
+    s = f"CLASS EXPRESSION {{{values}}} END"
+    assert output(s) == s
+
+
+def test_list_expression_before_newline():
+    s = "CLASS EXPRESSION {test|a,1.25,other\n} END"
+    assert output(s) == "CLASS EXPRESSION {test|a,1.25,other} END"
+
+
 def test_class_expression_oddname():
     s = """
     CLASS
