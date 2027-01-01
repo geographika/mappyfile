@@ -89,6 +89,11 @@ the composite type.
         }
     }
 
+An inline comment after a composite's closing ``END``, such as ``END # roads``,
+is stored under ``__end__`` in that block's ``__comments__`` dictionary.
+The pretty-printer keeps it on the closing line. With ``end_comment=True``,
+it adds the block type only when the closing line has no comment.
+
 Multiple Comments
 +++++++++++++++++
 

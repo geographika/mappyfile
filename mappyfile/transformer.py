@@ -728,6 +728,8 @@ class CommentsTransformer(Transformer_InPlace):
         comments = self.get_comments(tree.meta)
         if comments:
             d["__comments__"]["__type__"] = comments
+        if hasattr(tree.meta, "end_comment"):
+            d["__comments__"]["__end__"] = tree.meta.end_comment
 
         if d["__type__"] == "metadata":
             md = tree.children[0].children
