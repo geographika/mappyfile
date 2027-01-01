@@ -140,9 +140,11 @@ class PrettyPrinter:
     def add_start_line(self, key: str, level: int) -> str:
         return self.whitespace(level, 1) + key.upper()
 
-    def add_end_line(self, level: int, indent: int, key: str) -> str:
+    def add_end_line(self, level: int, indent: int, key: str, comment: str = "") -> str:
         end_line = self.whitespace(level, indent) + self.end
-        if self.end_comment:
+        if comment:
+            end_line = f"{end_line} {comment}"
+        elif self.end_comment:
             end_line = f"{end_line} # {key.upper()}"
         return end_line
 
@@ -174,7 +176,7 @@ class PrettyPrinter:
 
         lines += [self.add_start_line(key, level)]
         lines += self.process_dict(d, level, comments, quote_key)
-        lines.append(self.add_end_line(level, 1, key))
+        lines.append(self.add_end_line(level, 1, key, comments.get("__end__", "")))
 
         return lines
 
@@ -610,6 +612,8 @@ class PrettyPrinter:
 
         if not is_hidden:
             # close the container block with an END
-            lines.append(self.add_end_line(level, 0, type_))
+            lines.append(
+                self.add_end_line(level, 0, type_, comments.get("__end__", ""))
+            )
 
         return lines

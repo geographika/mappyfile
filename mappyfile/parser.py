@@ -110,6 +110,7 @@ class Parser:
         extra_args: dict[str, Any] = {"transformer": self.transformer}
 
         if self.include_comments:
+            extra_args["propagate_positions"] = True
             callbacks = {
                 "COMMENT": self._comments.append,
                 "CCOMMENT": self._comments.append,
@@ -181,12 +182,27 @@ class Parser:
         ("composite", "attr", "projection", "string_pair", "config_attr")
     )
 
-    def _assign_comments(self, _tree: Any) -> None:
+    def _assign_comments(self, _tree: Any, text: str) -> None:
         """
         Visit the nodes in Mapfile order: each node that can have comments takes
         the remaining comments up to its first line - for a projection up to its
         END line, so it also takes the comments inside the block
         """
+        # A comment immediately after END belongs to the closing composite,
+        # not the next attribute or sibling block.
+        comments_by_line = {c.line: c for c in self._comments}
+        for node in _tree.find_data("composite"):
+            meta = node.meta
+            comment = comments_by_line.get(meta.end_line)
+            if comment is None or comment.start_pos < meta.end_pos:
+                continue
+            if not text[meta.end_pos : comment.start_pos].strip():
+                meta.end_comment = comment.value.strip()
+                del comments_by_line[meta.end_line]
+
+        self.comments_dict = {
+            line: c.value.strip() for line, c in comments_by_line.items()
+        }
         lines = sorted(self.comments_dict)
         i = 0
         for node in _tree.iter_subtrees_topdown():
@@ -247,11 +263,7 @@ class Parser:
             self._comments[:] = []  # clear any comments from a previous parse
             tree = self.lalr.parse(text)
             if self.include_comments:
-                self.comments_dict = {}
-                # create a dictionary using line numbers as keys, and comments as values
-                for c in self._comments:
-                    self.comments_dict[c.line] = c.value.strip()
-                self._assign_comments(tree)
+                self._assign_comments(tree, text)
 
             return tree
         except (ParseError, UnexpectedInput) as ex:

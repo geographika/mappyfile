@@ -175,6 +175,46 @@ END"""
     assert s == expected
 
 
+def test_end_comments_stay_with_their_blocks():
+    txt = """LAYER
+    METADATA
+        "ows_title" "Roads" # title
+    END # METADATA
+    STATUS ON
+    CLASS
+        STYLE
+            WIDTH 6
+        END # STYLE
+    END # CLASS
+    # next class
+    CLASS
+        NAME "Minor roads"
+    END # CLASS
+END # LAYER"""
+    d = mappyfile.loads(txt, include_comments=True)
+    assert mappyfile.dumps(d, end_comment=True) == txt
+    assert mappyfile.dumps(d) == txt
+
+
+def test_custom_end_comment():
+    txt = """MAP
+    LAYER
+        TYPE LINE
+    END # roads only
+    NAME "test" # map name
+END"""
+    d = mappyfile.loads(txt, include_comments=True)
+    assert mappyfile.dumps(d, end_comment=True) == txt + " # MAP"
+
+
+def test_attribute_after_end_on_same_line():
+    txt = 'MAP\nLAYER\nEND NAME "test" # map name\nEND'
+    d = mappyfile.loads(txt, include_comments=True)
+    assert (
+        mappyfile.dumps(d, indent=0) == 'MAP\nLAYER\nEND\nNAME "test" # map name\nEND'
+    )
+
+
 def test_projection_comment():
     txt = """MAP
     PROJECTION # block comment
